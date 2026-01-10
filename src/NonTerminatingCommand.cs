@@ -2,7 +2,7 @@
 {
     internal abstract class NonTerminatingCommand : BaseCommand
     {
-        protected NonTerminatingCommand() : base(commandIsTerminating: false)
+        protected NonTerminatingCommand() : base(false)
         {
         }
     }

@@ -6,6 +6,7 @@
         {
             return input.ToLower() switch
             {
+                "exit" => new ExitCommand(),
                 _ => new UnknownCommand()
             };
         }

@@ -10,7 +10,6 @@ class Program
         IServiceProvider serviceProvider = services.BuildServiceProvider();
         var service = serviceProvider.GetService<IShellService>();
         service?.Run();
-        Console.WriteLine("Good bye");
     }
 
     private static void ConfigureServices(IServiceCollection services)
