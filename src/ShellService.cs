@@ -8,11 +8,11 @@
             var shouldQuit = false;
             while (!shouldQuit)
             {
-                var input = userInterface.ReadValue("$ ").ToLower();
+                var input = userInterface.ReadValue("$ ");
                 var command = commandFactory.GetCommand(input);
                 (var wasSuccessful, shouldQuit) = command.RunCommand();
                 if (!wasSuccessful)
-                    userInterface.WriteMessage($"{input}: command not found");
+                    userInterface.WriteMessage($"{input.ToLower()}: command not found");
             }
         }
     }
