@@ -6,6 +6,7 @@
         {
         }
 
+        protected override string[] CommandStrings => ["exit"];
         internal override bool InternalCommand() => true;
     }
 }

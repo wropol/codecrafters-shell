@@ -17,5 +17,10 @@ class Program
         services.AddTransient<IUserInterface, ConsoleUserInterface>();
         services.AddTransient<ICommandFactory, CommandFactory>();
         services.AddTransient<IShellService, ShellService>();
+
+        services.AddTransient<BaseCommand, EchoCommand>();
+        services.AddTransient<BaseCommand, TypeCommand>();
+        services.AddTransient<BaseCommand, ExitCommand>();
+        services.AddTransient<BaseCommand, UnknownCommand>();
     }
 }

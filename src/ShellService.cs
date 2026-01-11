@@ -12,7 +12,7 @@
                 var command = commandFactory.GetCommand(input);
                 (var wasSuccessful, shouldQuit) = command.RunCommand();
                 if (!wasSuccessful)
-                    userInterface.WriteMessage($"{input.ToLower()}: command not found");
+                    userInterface.WriteMessage($"{input.Trim()}: command not found");
             }
         }
     }
