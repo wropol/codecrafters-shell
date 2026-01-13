@@ -69,33 +69,37 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
         {
             var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
 
-            foreach (var dir in env.Split(Path.PathSeparator))
+            try
             {
-                if (!Directory.Exists(dir))
-                    continue;
-
-                foreach (var file in Directory.EnumerateFiles(dir, Command))
+                foreach (var dir in env.Split(Path.PathSeparator))
                 {
-                    if (isWindows)
-                    {
-                        var access = new FileInfo(file).GetAccessControl();
-                        var rules = access.GetAccessRules(true, true,
-                                 typeof(System.Security.Principal.SecurityIdentifier));
+                    if (!Directory.Exists(dir))
+                        continue;
 
-                        foreach (FileSystemAccessRule rule in rules)
+                    foreach (var file in Directory.EnumerateFiles(dir, Command))
+                    {
+                        if (isWindows)
                         {
-                            if (0 != (rule.FileSystemRights & FileSystemRights.ExecuteFile))
-                                return file;
+                            var access = new FileInfo(file).GetAccessControl();
+                            var rules = access.GetAccessRules(true, true,
+                                     typeof(System.Security.Principal.SecurityIdentifier));
+
+                            foreach (FileSystemAccessRule rule in rules)
+                            {
+                                if (0 != (rule.FileSystemRights & FileSystemRights.ExecuteFile))
+                                    return file;
+                            }
                         }
+                        else if (0 != (
+                            File.GetUnixFileMode(file) & (
+                            UnixFileMode.UserExecute |
+                            UnixFileMode.GroupExecute |
+                            UnixFileMode.OtherExecute)))
+                            return file;
                     }
-                    else if (0 != (
-                        File.GetUnixFileMode(file) & (
-                        UnixFileMode.UserExecute |
-                        UnixFileMode.GroupExecute |
-                        UnixFileMode.OtherExecute)))
-                        return file;
                 }
             }
+            catch { }
         }
 
         return null;

@@ -1,5 +1,7 @@
-using Codecrafters.Shell;
 using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
+
+namespace Codecrafters.Shell;
 
 class Program
 {
@@ -14,14 +16,30 @@ class Program
 
     private static void ConfigureServices(IServiceCollection services)
     {
-        services.AddTransient<IUserInterface, ConsoleUserInterface>();
-        services.AddTransient<ICommandFactory, CommandFactory>();
-        services.AddTransient<IShellService, ShellService>();
+        var assembly = typeof(Program).Assembly;
 
-        services.AddTransient<BaseCommand, EchoCommand>();
-        services.AddTransient<BaseCommand, TypeCommand>();
-        services.AddTransient<BaseCommand, PwdCommand>();
-        services.AddTransient<BaseCommand, ExitCommand>();
+        var types =
+            from type in assembly.GetTypes()
+            where (type.BaseType == typeof(BaseCommand) ||
+                type.BaseType?.BaseType == typeof(BaseCommand)) &&
+                !type.GetInterfaces().Any(i => i == typeof(IExternalCommand)) &&
+                (type.Attributes & TypeAttributes.Abstract) != TypeAttributes.Abstract
+            select type;
+
+        foreach (var type in types)
+            services.AddTransient(typeof(BaseCommand), type);
+
         services.AddTransient<BaseCommand, ExternalCommand>();
+
+        var registrations =
+            from type in assembly.GetTypes()
+            from service in type.GetInterfaces()
+            where (service.Namespace ?? string.Empty)
+                .StartsWith(typeof(Program).Namespace ?? string.Empty) &&
+                (type.Attributes & TypeAttributes.Abstract) != TypeAttributes.Abstract
+            select new { service, implementation = type };
+
+        foreach (var reg in registrations)
+            services.AddTransient(reg.service, reg.implementation);
     }
 }
