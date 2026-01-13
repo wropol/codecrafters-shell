@@ -6,12 +6,13 @@ internal class CdCommand(IUserInterface ui) : BaseCommand
 
     internal override void InternalCommand()
     {
-        var path = Parameters;
+        string path = Parameters.Equals("~") ?
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) :
+            !Parameters.EndsWith(Path.DirectorySeparatorChar) ?
+            Parameters + Path.DirectorySeparatorChar :
+            Parameters;
 
-        if (!path.EndsWith(Path.DirectorySeparatorChar))
-            path += Path.DirectorySeparatorChar;
-
-        if (Directory.Exists(Parameters))
+        if (Directory.Exists(path))
             Directory.SetCurrentDirectory(path);
         else ui.WriteMessage($"{Command}: {Parameters}: No such file or directory");
     }
