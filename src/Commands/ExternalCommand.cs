@@ -14,10 +14,10 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
         var path = GetFullPath();
         if (path is null)
             ui.WriteMessage($"{Command}: command not found");
-        else Run(path);
+        else Run();
     }
 
-    private void Run(string path)
+    private void Run()
     {
         try
         {
@@ -25,7 +25,7 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
 
             process.StartInfo = new()
             {
-                FileName = path,
+                FileName = Command,
                 Arguments = Parameters,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
