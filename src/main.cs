@@ -21,6 +21,5 @@ class Program
         services.AddTransient<BaseCommand, EchoCommand>();
         services.AddTransient<BaseCommand, TypeCommand>();
         services.AddTransient<BaseCommand, ExitCommand>();
-        services.AddTransient<BaseCommand, UnknownCommand>();
     }
 }

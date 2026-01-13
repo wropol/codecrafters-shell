@@ -1,11 +1,10 @@
 ﻿namespace Codecrafters.Shell;
 
-internal class ExitCommand : BaseCommand
+internal class ExitCommand : TerminatingCommand
 {
-    public ExitCommand() : base(true)
+    protected override string[] CommandStrings => ["exit"];
+
+    internal override void InternalCommand()
     {
     }
-
-    protected override string[] CommandStrings => ["exit"];
-    internal override bool InternalCommand() => true;
 }

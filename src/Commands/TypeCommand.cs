@@ -5,23 +5,22 @@ using System.Security.AccessControl;
 namespace Codecrafters.Shell;
 
 internal class TypeCommand(IUserInterface userInterface,
-    IServiceProvider services) : NonTerminatingCommand
+    IServiceProvider services) : BaseCommand
 {
     protected override string[] CommandStrings => ["type"];
 
-    internal override bool InternalCommand()
+    internal override void InternalCommand()
     {
-        var command = services.GetServices<BaseCommand>().First(svc =>
+        var command = services.GetServices<BaseCommand>().FirstOrDefault(svc =>
             svc.IsCommandFor(parameters.ToLower()));
 
-        if (command is not UnknownCommand)
+        if (command != null)
         {
             userInterface.WriteMessage($"{parameters} is a shell builtin");
-            return true;
+            return;
         }
 
         userInterface.WriteMessage(GetAnswer());
-        return true;
     }
 
     private string GetAnswer()

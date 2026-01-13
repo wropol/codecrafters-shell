@@ -10,9 +10,9 @@ internal class ShellService(IUserInterface userInterface,
         {
             var input = userInterface.ReadValue("$ ");
             var command = commandFactory.GetCommand(input);
-            (var wasSuccessful, shouldQuit) = command.RunCommand();
-            if (!wasSuccessful)
+            if (command is null)
                 userInterface.WriteMessage($"{input.Trim()}: command not found");
+            else shouldQuit = command.RunCommand();
         }
     }
 }

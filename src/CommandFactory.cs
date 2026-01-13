@@ -4,7 +4,7 @@ namespace Codecrafters.Shell;
 
 internal class CommandFactory(IServiceProvider services) : ICommandFactory
 {
-    public BaseCommand GetCommand(string input)
+    public BaseCommand? GetCommand(string input)
     {
         input = input.Trim();
         var cmdLen = input.IndexOf(' ');
@@ -12,10 +12,10 @@ internal class CommandFactory(IServiceProvider services) : ICommandFactory
         if (cmdLen == -1)
             cmdLen = input.Length;
 
-        var command = services.GetServices<BaseCommand>().First(svc =>
+        var command = services.GetServices<BaseCommand>().FirstOrDefault(svc =>
             svc.IsCommandFor(input[..cmdLen]));
 
-        command.SetParameters(input[cmdLen..].TrimStart());
+        command?.SetParameters(input[cmdLen..].TrimStart());
 
         return command;
     }

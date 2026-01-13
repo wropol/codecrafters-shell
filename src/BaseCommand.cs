@@ -5,7 +5,7 @@ internal abstract class BaseCommand
     private readonly bool isTerminatingCommand;
     protected string parameters = string.Empty;
     protected abstract string[] CommandStrings { get; }
-    internal BaseCommand(bool commandIsTerminating)
+    internal BaseCommand(bool commandIsTerminating = false)
     {
         isTerminatingCommand = commandIsTerminating;
     }
@@ -13,14 +13,10 @@ internal abstract class BaseCommand
         => CommandStrings.Contains(input.ToLower());
     public void SetParameters(string parameters)
         => this.parameters = parameters;
-    public bool RunCommand(out bool shouldQuit)
+    public bool RunCommand()
     {
-        shouldQuit = isTerminatingCommand;
-        return InternalCommand();
+        InternalCommand();
+        return isTerminatingCommand;
     }
-    public (bool wasSuccessful, bool shouldQuit) RunCommand()
-    {
-        return (InternalCommand(), isTerminatingCommand);
-    }
-    internal abstract bool InternalCommand();
+    internal abstract void InternalCommand();
 }

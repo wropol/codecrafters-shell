@@ -2,5 +2,5 @@
 
 internal interface ICommandFactory
 {
-    BaseCommand GetCommand(string input);
+    BaseCommand? GetCommand(string input);
 }
