@@ -1,5 +1,5 @@
+using Codecrafters.Shell;
 using Microsoft.Extensions.DependencyInjection;
-using codecrafters.shell;
 
 class Program
 {

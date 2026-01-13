@@ -1,8 +1,7 @@
-﻿namespace codecrafters.shell
+﻿namespace Codecrafters.Shell;
+
+internal interface IUserInterface
 {
-    internal interface IUserInterface
-    {
-        string ReadValue(string message = "");
-        void WriteMessage(string message);
-    }
+    string ReadValue(string message = "");
+    void WriteMessage(string message);
 }

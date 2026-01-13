@@ -1,19 +1,18 @@
-﻿namespace codecrafters.shell
+﻿namespace Codecrafters.Shell;
+
+internal class ShellService(IUserInterface userInterface,
+    ICommandFactory commandFactory) : IShellService
 {
-    internal class ShellService(IUserInterface userInterface,
-        ICommandFactory commandFactory) : IShellService
+    public void Run()
     {
-        public void Run()
+        var shouldQuit = false;
+        while (!shouldQuit)
         {
-            var shouldQuit = false;
-            while (!shouldQuit)
-            {
-                var input = userInterface.ReadValue("$ ");
-                var command = commandFactory.GetCommand(input);
-                (var wasSuccessful, shouldQuit) = command.RunCommand();
-                if (!wasSuccessful)
-                    userInterface.WriteMessage($"{input.Trim()}: command not found");
-            }
+            var input = userInterface.ReadValue("$ ");
+            var command = commandFactory.GetCommand(input);
+            (var wasSuccessful, shouldQuit) = command.RunCommand();
+            if (!wasSuccessful)
+                userInterface.WriteMessage($"{input.Trim()}: command not found");
         }
     }
 }

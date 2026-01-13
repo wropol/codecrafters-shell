@@ -1,9 +1,8 @@
-﻿namespace codecrafters.shell
+﻿namespace Codecrafters.Shell;
+
+internal abstract class NonTerminatingCommand : BaseCommand
 {
-    internal abstract class NonTerminatingCommand : BaseCommand
+    protected NonTerminatingCommand() : base(false)
     {
-        protected NonTerminatingCommand() : base(false)
-        {
-        }
     }
 }

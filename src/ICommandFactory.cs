@@ -1,7 +1,6 @@
-﻿namespace codecrafters.shell
+﻿namespace Codecrafters.Shell;
+
+internal interface ICommandFactory
 {
-    internal interface ICommandFactory
-    {
-        BaseCommand GetCommand(string input);
-    }
+    BaseCommand GetCommand(string input);
 }

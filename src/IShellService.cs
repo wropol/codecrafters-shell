@@ -1,7 +1,6 @@
-﻿namespace codecrafters.shell
+﻿namespace Codecrafters.Shell;
+
+internal interface IShellService
 {
-    internal interface IShellService
-    {
-        void Run();
-    }
+    void Run();
 }
