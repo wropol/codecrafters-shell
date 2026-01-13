@@ -15,7 +15,7 @@ internal class CommandFactory(IServiceProvider services) : ICommandFactory
         var command = services.GetServices<BaseCommand>().FirstOrDefault(svc =>
             svc.IsCommandFor(input[..cmdLen]));
 
-        command?.SetParameters(input[cmdLen..].TrimStart());
+        command?.SetArguments(input[..cmdLen], input[cmdLen..].TrimStart());
 
         return command;
     }

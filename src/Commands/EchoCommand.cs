@@ -1,9 +1,9 @@
 ﻿namespace Codecrafters.Shell;
 
-internal class EchoCommand(IUserInterface userInterface) : BaseCommand
+internal class EchoCommand(IUserInterface ui) : BaseCommand
 {
     protected override string[] CommandStrings => ["echo"];
 
     internal override void InternalCommand()
-        => userInterface.WriteMessage(parameters);
+        => ui.WriteMessage(Parameters);
 }

@@ -1,0 +1,103 @@
+﻿using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+
+namespace Codecrafters.Shell;
+
+internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalCommand
+{
+    public override bool IsCommandFor(string input) => true;
+    protected override string[] CommandStrings => [];
+
+    internal override void InternalCommand()
+    {
+        var path = GetFullPath();
+        if (path is null)
+            ui.WriteMessage($"{Command}: command not found");
+        else Run(path);
+    }
+
+    private void Run(string path)
+    {
+        try
+        {
+            using Process process = new();
+
+            process.StartInfo = new()
+            {
+                FileName = path,
+                Arguments = Parameters,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = false
+            };
+
+            process.OutputDataReceived += (sender, e) =>
+            {
+                if (e.Data != null)
+                    ui.WriteMessage(e.Data);
+            };
+
+            process.ErrorDataReceived += (sender, e) =>
+            {
+                if (!string.IsNullOrEmpty(e.Data))
+                    ui.WriteMessage($"ERROR: {e.Data}");
+            };
+
+            process.Start();
+
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+
+            process.WaitForExit();
+
+            if (process.ExitCode != 0)
+                ui.WriteMessage($"Script completed with exit code: {process.ExitCode}");
+        }
+        catch (Exception ex)
+        {
+            ui.WriteMessage($"Error executing PowerShell script: {ex.Message}");
+        }
+    }
+
+    public string? GetFullPath()
+    {
+        var env = Environment.GetEnvironmentVariable("PATH");
+
+        if (env != null)
+        {
+            var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+
+            foreach (var dir in env.Split(Path.PathSeparator))
+            {
+                if (!Directory.Exists(dir))
+                    continue;
+
+                foreach (var file in Directory.EnumerateFiles(dir, Command))
+                {
+                    if (isWindows)
+                    {
+                        var access = new FileInfo(file).GetAccessControl();
+                        var rules = access.GetAccessRules(true, true,
+                                 typeof(System.Security.Principal.SecurityIdentifier));
+
+                        foreach (FileSystemAccessRule rule in rules)
+                        {
+                            if (0 != (rule.FileSystemRights & FileSystemRights.ExecuteFile))
+                                return file;
+                        }
+                    }
+                    else if (0 != (
+                        File.GetUnixFileMode(file) & (
+                        UnixFileMode.UserExecute |
+                        UnixFileMode.GroupExecute |
+                        UnixFileMode.OtherExecute)))
+                        return file;
+                }
+            }
+        }
+
+        return null;
+    }
+}

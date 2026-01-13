@@ -3,7 +3,8 @@
 internal abstract class BaseCommand
 {
     private readonly bool isTerminatingCommand;
-    protected string parameters = string.Empty;
+    public string Command { get; private set; } = string.Empty;
+    public string Parameters { get; private set; } = string.Empty;
     protected abstract string[] CommandStrings { get; }
     internal BaseCommand(bool commandIsTerminating = false)
     {
@@ -11,8 +12,11 @@ internal abstract class BaseCommand
     }
     public virtual bool IsCommandFor(string input)
         => CommandStrings.Contains(input.ToLower());
-    public void SetParameters(string parameters)
-        => this.parameters = parameters;
+    public void SetArguments(string command, string parameters)
+    {
+        Command = command;
+        Parameters = parameters;
+    }
     public bool RunCommand()
     {
         InternalCommand();

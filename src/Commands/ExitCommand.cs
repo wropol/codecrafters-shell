@@ -4,7 +4,5 @@ internal class ExitCommand : TerminatingCommand
 {
     protected override string[] CommandStrings => ["exit"];
 
-    internal override void InternalCommand()
-    {
-    }
+    internal override void InternalCommand() { }
 }

@@ -1,65 +1,21 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using System.Runtime.InteropServices;
-using System.Security.AccessControl;
+﻿namespace Codecrafters.Shell;
 
-namespace Codecrafters.Shell;
-
-internal class TypeCommand(IUserInterface userInterface,
-    IServiceProvider services) : BaseCommand
+internal class TypeCommand(IUserInterface ui, ICommandFactory factory) : BaseCommand
 {
     protected override string[] CommandStrings => ["type"];
 
     internal override void InternalCommand()
     {
-        var command = services.GetServices<BaseCommand>().FirstOrDefault(svc =>
-            svc.IsCommandFor(parameters.ToLower()));
-
-        if (command != null)
+        var cmd = factory.GetCommand(Parameters) ?? throw new ExternalCommandException();
+        string answer = cmd.Command;
+        if (cmd is IExternalCommand ecmd)
         {
-            userInterface.WriteMessage($"{parameters} is a shell builtin");
-            return;
+            var path = ecmd.GetFullPath();
+            if (path is null)
+                answer += ": not found";
+            else answer += $" is {path}";
         }
-
-        userInterface.WriteMessage(GetAnswer());
-    }
-
-    private string GetAnswer()
-    {
-        var env = Environment.GetEnvironmentVariable("PATH");
-
-        if (env != null)
-        {
-            var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-
-            foreach (var dir in env.Split(Path.PathSeparator))
-            {
-                if (!Directory.Exists(dir))
-                    continue;
-
-                foreach (var file in Directory.EnumerateFiles(dir, parameters))
-                {
-                    if (isWindows)
-                    {
-                        var access = new FileInfo(file).GetAccessControl();
-                        var rules = access.GetAccessRules(true, true,
-                                 typeof(System.Security.Principal.SecurityIdentifier));
-
-                        foreach (FileSystemAccessRule rule in rules)
-                        {
-                            if (0 != (rule.FileSystemRights & FileSystemRights.ExecuteFile))
-                                return $"{parameters} is {file}";
-                        }
-                    }
-                    else if (0 != (
-                        File.GetUnixFileMode(file) & (
-                        UnixFileMode.UserExecute |
-                        UnixFileMode.GroupExecute |
-                        UnixFileMode.OtherExecute)))
-                        return $"{parameters} is {file}";
-                }
-            }
-        }
-
-        return $"{parameters}: not found";
+        else answer += " is a shell builtin";
+        ui.WriteMessage(answer);
     }
 }
