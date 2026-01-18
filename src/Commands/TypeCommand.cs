@@ -6,8 +6,12 @@ internal class TypeCommand(IUserInterface ui, ICommandFactory factory) : BaseCom
 
     internal override void InternalCommand()
     {
-        var cmd = factory.GetCommand(Parameters) ?? throw new ExternalCommandException();
-        string answer = cmd.Command;
+        if (0 == parameters.Length)
+            return;
+
+        var cmd = factory.GetCommand(parameters[0]) ?? throw new ExternalCommandException();
+        string answer = parameters[0];
+
         if (cmd is IExternalCommand ecmd)
         {
             var path = ecmd.GetFullPath();
@@ -16,6 +20,7 @@ internal class TypeCommand(IUserInterface ui, ICommandFactory factory) : BaseCom
             else answer += $" is {path}";
         }
         else answer += " is a shell builtin";
+
         ui.WriteMessage(answer);
     }
 }

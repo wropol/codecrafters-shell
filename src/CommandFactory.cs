@@ -6,17 +6,80 @@ internal class CommandFactory(IServiceProvider services) : ICommandFactory
 {
     public BaseCommand? GetCommand(string input)
     {
-        input = input.Trim();
-        var cmdLen = input.IndexOf(' ');
+        var args = GetParameters(input.Trim());
 
-        if (cmdLen == -1)
-            cmdLen = input.Length;
+        var command = 0 == args.Length ? string.Empty : args[0];
 
-        var command = services.GetServices<BaseCommand>().FirstOrDefault(svc =>
-            svc.IsCommandFor(input[..cmdLen]));
+        var cmd = services.GetServices<BaseCommand>().FirstOrDefault(svc =>
+            svc.IsCommandFor(command));
 
-        command?.SetArguments(input[..cmdLen], input[cmdLen..].TrimStart());
+        cmd?.Init(command, args.Skip(1));
 
-        return command;
+        return cmd;
+    }
+
+    private static string[] GetParameters(string input)
+    {
+        bool quoted = false;
+        bool doubleQuoted = false;
+        bool escaped = false;
+
+        List<List<char>> args = [];
+        args.Add([]);
+
+        for (int i = 0; i < input.Length; i++)
+        {
+            escaped = i > 0 && '\\' == input[i - 1] && !escaped && !quoted;
+
+            if (!escaped)
+            {
+                if (!doubleQuoted && '\'' == input[i])
+                {
+                    quoted = !quoted;
+                    continue;
+                }
+
+                if (!quoted && '\"' == input[i])
+                {
+                    doubleQuoted = !doubleQuoted;
+                    continue;
+                }
+
+                if (!quoted)
+                {
+                    if ('\\' == input[i])
+                        continue;
+
+                    if (!doubleQuoted)
+                    {
+                        if (' ' == input[i])
+                        {
+                            args.Add([]);
+                            continue;
+                        }
+
+                        if ('~' == input[i])
+                        {
+                            args[^1].AddRange(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+                            continue;
+                        }
+                    }
+                }
+            }
+            else if (doubleQuoted)
+            {
+                if ('\\' != input[i] && '\"' != input[i])
+                    args[^1].Add('\\');
+            }
+
+            args[^1].Add(input[i]);
+        }
+
+        if (quoted || doubleQuoted)
+            return [];
+
+        return [.. args
+            .Where(a => a.Count != 0)
+            .Select(a => string.Join("", a))];
     }
 }

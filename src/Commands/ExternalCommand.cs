@@ -11,12 +11,12 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
 
     internal override void InternalCommand()
     {
-        if (string.IsNullOrEmpty(Command))
+        if (string.IsNullOrEmpty(command))
             return;
 
         var path = GetFullPath();
         if (path is null)
-            ui.WriteMessage($"{Command}: command not found");
+            ui.WriteMessage($"{command}: command not found");
         else Run();
     }
 
@@ -28,8 +28,8 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
 
             process.StartInfo = new()
             {
-                FileName = Command,
-                Arguments = $"\"{string.Join("\" \"", arguments.Select(a => a.Replace("\"", "\\\"")))}\"",
+                FileName = command,
+                Arguments = $"\"{string.Join("\" \"", parameters.Select(a => a.Replace("\"", "\\\"")))}\"",
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
@@ -79,7 +79,7 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
                     if (!Directory.Exists(dir))
                         continue;
 
-                    foreach (var file in Directory.EnumerateFiles(dir, Command))
+                    foreach (var file in Directory.EnumerateFiles(dir, command))
                     {
                         if (isWindows)
                         {

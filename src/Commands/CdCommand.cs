@@ -8,15 +8,13 @@ internal class CdCommand(IUserInterface ui) : BaseCommand
 
     internal override void InternalCommand()
     {
-        if (string.IsNullOrWhiteSpace(Parameters))
+        if (1 != parameters.Length)
             return;
 
-        string parameters = string.Join(' ', arguments);
-
         string path = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) &&
-            !parameters.EndsWith(Path.DirectorySeparatorChar) ?
-            parameters + Path.DirectorySeparatorChar :
-            parameters;
+            !parameters[0].EndsWith(Path.DirectorySeparatorChar) ?
+            parameters[0] + Path.DirectorySeparatorChar :
+            parameters[0];
 
         if (Directory.Exists(path))
             try
@@ -25,8 +23,8 @@ internal class CdCommand(IUserInterface ui) : BaseCommand
             }
             catch (UnauthorizedAccessException)
             {
-                ui.WriteMessage($"{Command}: {parameters}: Permission denied");
+                ui.WriteMessage($"{command}: {parameters[0]}: Permission denied");
             }
-        else ui.WriteMessage($"{Command}: {parameters}: No such file or directory");
+        else ui.WriteMessage($"{command}: {parameters[0]}: No such file or directory");
     }
 }
