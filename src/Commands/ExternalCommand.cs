@@ -11,6 +11,9 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
 
     internal override void InternalCommand()
     {
+        if (string.IsNullOrEmpty(Command))
+            return;
+
         var path = GetFullPath();
         if (path is null)
             ui.WriteMessage($"{Command}: command not found");
@@ -26,7 +29,7 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
             process.StartInfo = new()
             {
                 FileName = Command,
-                Arguments = Parameters,
+                Arguments = $"\"{string.Join("\" \"", arguments)}\"",
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,

@@ -6,6 +6,7 @@ internal abstract class BaseCommand
     public string Command { get; private set; } = string.Empty;
     public string Parameters { get; private set; } = string.Empty;
     protected abstract string[] CommandStrings { get; }
+    protected string[] arguments;
     internal BaseCommand(bool commandIsTerminating = false)
     {
         isTerminatingCommand = commandIsTerminating;
@@ -16,6 +17,7 @@ internal abstract class BaseCommand
     {
         Command = command;
         Parameters = parameters;
+        arguments = ParseParameters(parameters);
     }
     public bool RunCommand()
     {
@@ -23,4 +25,44 @@ internal abstract class BaseCommand
         return isTerminatingCommand;
     }
     internal abstract void InternalCommand();
+
+    private static string[] ParseParameters(string input)
+    {
+        bool quoted = false;
+
+        List<List<char>> args = [];
+        args.Add([]);
+
+        for (int i = 0; i < input.Length; i++)
+        {
+            if ('\'' == input[i])
+            {
+                quoted = !quoted;
+                continue;
+            }
+
+            if (!quoted)
+            {
+                if ('\\' == input[i])
+                    continue;
+
+                if (' ' == input[i] && '\\' != input[i - 1])
+                {
+                    args.Add([]);
+                    continue;
+                }
+            }
+
+            if (!quoted && '~' == input[i])
+                args[^1].AddRange(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+            else args[^1].Add(input[i]);
+        }
+
+        if (quoted)
+            return [];
+
+        return [.. args
+            .Where(a => a.Count != 0)
+            .Select(a => string.Join("", a))];
+    }
 }

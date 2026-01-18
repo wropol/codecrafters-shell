@@ -6,14 +6,24 @@ internal class CdCommand(IUserInterface ui) : BaseCommand
 
     internal override void InternalCommand()
     {
-        string path = Parameters.Equals("~") ?
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) :
-            !Parameters.EndsWith(Path.DirectorySeparatorChar) ?
-            Parameters + Path.DirectorySeparatorChar :
-            Parameters;
+        if (string.IsNullOrWhiteSpace(Parameters))
+            return;
+
+        string parameters = string.Join(' ', arguments);
+
+        string path = !parameters.EndsWith(Path.DirectorySeparatorChar) ?
+            parameters + Path.DirectorySeparatorChar :
+            parameters;
 
         if (Directory.Exists(path))
-            Directory.SetCurrentDirectory(path);
-        else ui.WriteMessage($"{Command}: {Parameters}: No such file or directory");
+            try
+            {
+                Directory.SetCurrentDirectory(path);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                ui.WriteMessage($"{Command}: {parameters}: Permission denied");
+            }
+        else ui.WriteMessage($"{Command}: {parameters}: No such file or directory");
     }
 }
