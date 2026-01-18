@@ -13,12 +13,19 @@ internal class CommandFactory(IServiceProvider services) : ICommandFactory
         var cmd = services.GetServices<BaseCommand>().FirstOrDefault(svc =>
             svc.IsCommandFor(command));
 
-        var stdoutIndex = Array.FindIndex(args, a => a == "1>" || a == ">");
+        List<string> parameters = [];
+        string? outFile = null, errFile = null;
 
-        if (-1 == stdoutIndex)
-            cmd?.Init(command, args.Skip(1));
-        else cmd?.Init(command, args.Skip(1).Take(stdoutIndex - 1).Union(args.Skip(stdoutIndex + 2)),
-            stdoutIndex < args.Length - 1 ? args[stdoutIndex + 1] : null);
+        for (int i = 1; i < args.Length; i++)
+        {
+            if (i < args.Length - 1 && (args[i] == "1>" || args[i] == ">"))
+                outFile = args[++i];
+            else if (i < args.Length - 1 && args[i] == "2>")
+                errFile = args[++i];
+            else parameters.Add(args[i]);
+        }
+
+        cmd?.Init(command, parameters, outFile, errFile);
 
         return cmd;
     }

@@ -16,7 +16,7 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
 
         var path = GetFullPath();
         if (path is null)
-            ui.WriteError($"{command}: command not found");
+            ui.WriteError($"{command}: command not found", stderr);
         else Run();
     }
 
@@ -39,13 +39,13 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
             process.OutputDataReceived += (sender, e) =>
             {
                 if (e.Data != null)
-                    ui.WriteMessage(e.Data, writer);
+                    ui.WriteMessage(e.Data, stdout);
             };
 
             process.ErrorDataReceived += (sender, e) =>
             {
                 if (!string.IsNullOrEmpty(e.Data))
-                    ui.WriteError(e.Data);
+                    ui.WriteError(e.Data, stderr);
             };
 
             process.Start();

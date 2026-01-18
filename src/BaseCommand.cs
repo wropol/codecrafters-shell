@@ -6,7 +6,8 @@ internal abstract class BaseCommand : IDisposable
     protected abstract string[] CommandStrings { get; }
     protected string command = string.Empty;
     protected string[] parameters = [];
-    protected StreamWriter? writer = null;
+    protected StreamWriter? stdout = null;
+    protected StreamWriter? stderr = null;
     private bool disposed = false;
     internal BaseCommand(bool commandIsTerminating = false)
     {
@@ -14,15 +15,27 @@ internal abstract class BaseCommand : IDisposable
     }
     public virtual bool IsCommandFor(string input)
         => CommandStrings.Contains(input.ToLower());
-    public void Init(string command, IEnumerable<string> parameters, string? outFile = null)
+    public void Init(string command, IEnumerable<string> parameters, string? outFile = null, string? errFile = null)
     {
         this.command = command;
         this.parameters = [.. parameters];
+
         if (outFile != null)
         {
             try
             {
-                writer = new StreamWriter(outFile);
+                stdout = new StreamWriter(outFile);
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        if (errFile != null)
+        {
+            try
+            {
+                stderr = new StreamWriter(errFile);
             }
             catch (Exception)
             {
@@ -46,8 +59,10 @@ internal abstract class BaseCommand : IDisposable
         {
             if (disposing)
             {
-                writer?.Close();
-                writer?.Dispose();
+                stdout?.Close();
+                stdout?.Dispose();
+                stderr?.Close();
+                stderr?.Dispose();
             }
             disposed = true;
         }

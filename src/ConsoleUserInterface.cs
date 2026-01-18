@@ -17,9 +17,11 @@ internal class ConsoleUserInterface : IUserInterface
         else Console.WriteLine(message);
     }
 
-    public void WriteError(string message)
+    public void WriteError(string message, StreamWriter? writer)
     {
-        Console.WriteLine(message);
+        if (writer != null)
+            writer.WriteLine(message);
+        else Console.WriteLine(message);
     }
 
     public void WriteServiceMessage(string message)

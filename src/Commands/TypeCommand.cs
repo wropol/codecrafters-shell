@@ -8,7 +8,7 @@ internal class TypeCommand(IUserInterface ui, ICommandFactory factory) : BaseCom
     {
         if (0 == parameters.Length)
         {
-            ui.WriteError($"{command}: Argument not found");
+            ui.WriteError($"{command}: Argument not found", stderr);
             return;
         }
 
@@ -24,6 +24,6 @@ internal class TypeCommand(IUserInterface ui, ICommandFactory factory) : BaseCom
         }
         else answer += " is a shell builtin";
 
-        ui.WriteMessage(answer, writer);
+        ui.WriteMessage(answer, stdout);
     }
 }
