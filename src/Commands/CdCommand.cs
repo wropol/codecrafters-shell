@@ -1,4 +1,6 @@
-﻿namespace Codecrafters.Shell;
+﻿using System.Runtime.InteropServices;
+
+namespace Codecrafters.Shell;
 
 internal class CdCommand(IUserInterface ui) : BaseCommand
 {
@@ -11,7 +13,8 @@ internal class CdCommand(IUserInterface ui) : BaseCommand
 
         string parameters = string.Join(' ', arguments);
 
-        string path = !parameters.EndsWith(Path.DirectorySeparatorChar) ?
+        string path = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) &&
+            !parameters.EndsWith(Path.DirectorySeparatorChar) ?
             parameters + Path.DirectorySeparatorChar :
             parameters;
 

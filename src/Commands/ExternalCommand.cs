@@ -29,7 +29,7 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
             process.StartInfo = new()
             {
                 FileName = Command,
-                Arguments = $"\"{string.Join("\" \"", arguments)}\"",
+                Arguments = $"\"{string.Join("\" \"", arguments.Select(a => a.Replace("\"", "\\\"")))}\"",
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,

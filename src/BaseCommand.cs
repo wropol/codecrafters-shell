@@ -37,7 +37,7 @@ internal abstract class BaseCommand
 
         for (int i = 0; i < input.Length; i++)
         {
-            escaped = i > 0 && '\\' == input[i - 1] && !escaped;
+            escaped = i > 0 && '\\' == input[i - 1] && !escaped && !quoted;
 
             if (!escaped)
             {
@@ -53,23 +53,31 @@ internal abstract class BaseCommand
                     continue;
                 }
 
-                if (!quoted && !doubleQuoted)
+                if (!quoted)
                 {
                     if ('\\' == input[i])
                         continue;
 
-                    if (' ' == input[i])
+                    if (!doubleQuoted)
                     {
-                        args.Add([]);
-                        continue;
-                    }
+                        if (' ' == input[i])
+                        {
+                            args.Add([]);
+                            continue;
+                        }
 
-                    if ('~' == input[i])
-                    {
-                        args[^1].AddRange(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
-                        continue;
+                        if ('~' == input[i])
+                        {
+                            args[^1].AddRange(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+                            continue;
+                        }
                     }
                 }
+            }
+            else if (doubleQuoted)
+            {
+                if ('\\' != input[i] && '\"' != input[i])
+                    args[^1].Add('\\');
             }
 
             args[^1].Add(input[i]);
