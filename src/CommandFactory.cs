@@ -15,17 +15,24 @@ internal class CommandFactory(IServiceProvider services) : ICommandFactory
 
         List<string> parameters = [];
         string? outFile = null, errFile = null;
+        bool appendOut = true, appendErr = true;
 
         for (int i = 1; i < args.Length; i++)
         {
-            if (i < args.Length - 1 && (args[i] == "1>" || args[i] == ">"))
+            if (i < args.Length - 1 && new string[] { "1>>", ">>", "1>", ">" }.Contains(args[i]))
+            {
+                appendOut = args[i].EndsWith(">>");
                 outFile = args[++i];
-            else if (i < args.Length - 1 && args[i] == "2>")
+            }
+            else if (i < args.Length - 1 && (args[i].StartsWith("2>>") || args[i].StartsWith("2>")))
+            {
+                appendErr = args[i] == "2>>";
                 errFile = args[++i];
+            }
             else parameters.Add(args[i]);
         }
 
-        cmd?.Init(command, parameters, outFile, errFile);
+        cmd?.Init(command, parameters, outFile, appendOut, errFile, appendErr);
 
         return cmd;
     }

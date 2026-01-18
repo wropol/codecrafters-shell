@@ -15,7 +15,8 @@ internal abstract class BaseCommand : IDisposable
     }
     public virtual bool IsCommandFor(string input)
         => CommandStrings.Contains(input.ToLower());
-    public void Init(string command, IEnumerable<string> parameters, string? outFile = null, string? errFile = null)
+    public void Init(string command, IEnumerable<string> parameters,
+        string? outFile = null, bool appendOut = true, string? errFile = null, bool appendErr = true)
     {
         this.command = command;
         this.parameters = [.. parameters];
@@ -24,7 +25,7 @@ internal abstract class BaseCommand : IDisposable
         {
             try
             {
-                stdout = new StreamWriter(outFile);
+                stdout = new StreamWriter(outFile, appendOut);
             }
             catch (Exception)
             {
@@ -35,7 +36,7 @@ internal abstract class BaseCommand : IDisposable
         {
             try
             {
-                stderr = new StreamWriter(errFile);
+                stderr = new StreamWriter(errFile, appendErr);
             }
             catch (Exception)
             {
