@@ -29,19 +29,26 @@ internal abstract class BaseCommand
     private static string[] ParseParameters(string input)
     {
         bool quoted = false;
+        bool doubleQuoted = false;
 
         List<List<char>> args = [];
         args.Add([]);
 
         for (int i = 0; i < input.Length; i++)
         {
-            if ('\'' == input[i])
+            if (!doubleQuoted && '\'' == input[i])
             {
                 quoted = !quoted;
                 continue;
             }
 
-            if (!quoted)
+            if (!quoted && '\"' == input[i])
+            {
+                doubleQuoted = !doubleQuoted;
+                continue;
+            }
+
+            if (!quoted && !doubleQuoted)
             {
                 if ('\\' == input[i])
                     continue;
@@ -53,12 +60,12 @@ internal abstract class BaseCommand
                 }
             }
 
-            if (!quoted && '~' == input[i])
+            if (!quoted && !doubleQuoted && '~' == input[i])
                 args[^1].AddRange(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
             else args[^1].Add(input[i]);
         }
 
-        if (quoted)
+        if (quoted || doubleQuoted)
             return [];
 
         return [.. args
