@@ -16,7 +16,7 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
 
         var path = GetFullPath();
         if (path is null)
-            ui.WriteMessage($"{command}: command not found");
+            ui.WriteError($"{command}: command not found");
         else Run();
     }
 
@@ -39,13 +39,13 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
             process.OutputDataReceived += (sender, e) =>
             {
                 if (e.Data != null)
-                    ui.WriteMessage(e.Data);
+                    ui.WriteMessage(e.Data, writer);
             };
 
             process.ErrorDataReceived += (sender, e) =>
             {
                 if (!string.IsNullOrEmpty(e.Data))
-                    ui.WriteMessage($"ERROR: {e.Data}");
+                    ui.WriteError(e.Data);
             };
 
             process.Start();
@@ -56,11 +56,11 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
             process.WaitForExit();
 
             if (process.ExitCode != 0)
-                ui.WriteMessage($"Script completed with exit code: {process.ExitCode}");
+                ui.WriteServiceMessage($"Script completed with exit code: {process.ExitCode}");
         }
         catch (Exception ex)
         {
-            ui.WriteMessage($"Error executing PowerShell script: {ex.Message}");
+            ui.WriteServiceMessage($"Error executing PowerShell script: {ex.Message}");
         }
     }
 

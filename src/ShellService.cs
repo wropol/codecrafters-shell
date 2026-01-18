@@ -4,8 +4,13 @@ internal class ShellService(IUserInterface ui, ICommandFactory factory) : IShell
 {
     public void Run()
     {
-        while (!(factory.GetCommand(
-                    ui.ReadValue("$ ")) ?? throw new ExternalCommandException())
-                .RunCommand()) { }
+        bool terminate = false;
+        while (!terminate)
+        {
+            var cmd = factory.GetCommand(
+                ui.ReadValue("$ ")) ?? throw new ExternalCommandException();
+            terminate = cmd.RunCommand();
+            cmd.Dispose();
+        }
     }
 }

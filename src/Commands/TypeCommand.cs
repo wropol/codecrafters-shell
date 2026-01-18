@@ -7,7 +7,10 @@ internal class TypeCommand(IUserInterface ui, ICommandFactory factory) : BaseCom
     internal override void InternalCommand()
     {
         if (0 == parameters.Length)
+        {
+            ui.WriteError($"{command}: Argument not found");
             return;
+        }
 
         var cmd = factory.GetCommand(parameters[0]) ?? throw new ExternalCommandException();
         string answer = parameters[0];
@@ -21,6 +24,6 @@ internal class TypeCommand(IUserInterface ui, ICommandFactory factory) : BaseCom
         }
         else answer += " is a shell builtin";
 
-        ui.WriteMessage(answer);
+        ui.WriteMessage(answer, writer);
     }
 }

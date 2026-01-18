@@ -23,8 +23,8 @@ internal class CdCommand(IUserInterface ui) : BaseCommand
             }
             catch (UnauthorizedAccessException)
             {
-                ui.WriteMessage($"{command}: {parameters[0]}: Permission denied");
+                ui.WriteError($"{command}: {parameters[0]}: Permission denied");
             }
-        else ui.WriteMessage($"{command}: {parameters[0]}: No such file or directory");
+        else ui.WriteError($"{command}: {parameters[0]}: No such file or directory");
     }
 }
