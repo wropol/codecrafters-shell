@@ -30,39 +30,49 @@ internal abstract class BaseCommand
     {
         bool quoted = false;
         bool doubleQuoted = false;
+        bool escaped = false;
 
         List<List<char>> args = [];
         args.Add([]);
 
         for (int i = 0; i < input.Length; i++)
         {
-            if (!doubleQuoted && '\'' == input[i])
-            {
-                quoted = !quoted;
-                continue;
-            }
+            escaped = i > 0 && '\\' == input[i - 1] && !escaped;
 
-            if (!quoted && '\"' == input[i])
+            if (!escaped)
             {
-                doubleQuoted = !doubleQuoted;
-                continue;
-            }
-
-            if (!quoted && !doubleQuoted)
-            {
-                if ('\\' == input[i])
-                    continue;
-
-                if (' ' == input[i] && '\\' != input[i - 1])
+                if (!doubleQuoted && '\'' == input[i])
                 {
-                    args.Add([]);
+                    quoted = !quoted;
                     continue;
+                }
+
+                if (!quoted && '\"' == input[i])
+                {
+                    doubleQuoted = !doubleQuoted;
+                    continue;
+                }
+
+                if (!quoted && !doubleQuoted)
+                {
+                    if ('\\' == input[i])
+                        continue;
+
+                    if (' ' == input[i])
+                    {
+                        args.Add([]);
+                        continue;
+                    }
+
+                    if ('~' == input[i])
+                    {
+                        args[^1].AddRange(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+                        continue;
+                    }
                 }
             }
 
-            if (!quoted && !doubleQuoted && '~' == input[i])
-                args[^1].AddRange(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
-            else args[^1].Add(input[i]);
+            args[^1].Add(input[i]);
         }
 
         if (quoted || doubleQuoted)
