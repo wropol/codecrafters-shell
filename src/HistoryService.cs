@@ -8,10 +8,11 @@ internal class HistoryService : IHistoryService
     public IEnumerable<string> Commands => commands;
 
     public void AddCommand(string input) => commands.Add(input);
-    public string ShowCommands()
+    public string ShowCommands(int? count)
     {
         StringBuilder sb = new();
-        for (int i = 0; i < commands.Count; i++)
+        int start = count is null ? 0 : Math.Max(0, commands.Count - count.Value);
+        for (int i = start; i < commands.Count; i++)
         {
             sb.Append($"{i + 1}  ".PadLeft(7));
             sb.AppendLine(commands[i]);
