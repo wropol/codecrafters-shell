@@ -1,14 +1,18 @@
-﻿namespace Codecrafters.Shell;
+﻿using Codecrafters.Shell.Singleton;
 
-internal class ShellService(IUserInterface ui, ICommandFactory factory) : IShellService
+namespace Codecrafters.Shell;
+
+internal class ShellService(IUserInterface ui,
+    ICommandFactory factory, IHistoryService history) : IShellService
 {
     public void Run()
     {
         bool terminate = false;
         while (!terminate)
         {
-            var cmd = factory.GetCommand(
-                ui.ReadValue("$ ")) ?? throw new ExternalCommandException();
+            string input = ui.ReadValue("$ ");
+            history.AddCommand(input);
+            var cmd = factory.GetCommand(input) ?? throw new ExternalCommandException();
             terminate = cmd.RunCommand();
             cmd.Dispose();
         }

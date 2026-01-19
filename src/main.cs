@@ -1,3 +1,4 @@
+using Codecrafters.Shell.Singleton;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
@@ -35,11 +36,13 @@ class Program
             from type in assembly.GetTypes()
             from service in type.GetInterfaces()
             where (service.Namespace ?? string.Empty)
-                .StartsWith(typeof(Program).Namespace ?? string.Empty) &&
+                .Equals(typeof(Program).Namespace ?? string.Empty) &&
                 (type.Attributes & TypeAttributes.Abstract) != TypeAttributes.Abstract
             select new { service, implementation = type };
 
         foreach (var reg in registrations)
             services.AddTransient(reg.service, reg.implementation);
+
+        services.AddSingleton<IHistoryService, HistoryService>();
     }
 }

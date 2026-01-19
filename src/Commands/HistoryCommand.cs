@@ -1,9 +1,11 @@
-﻿namespace Codecrafters.Shell;
+﻿using Codecrafters.Shell.Singleton;
 
-internal class HistoryCommand(IUserInterface ui) : BaseCommand
+namespace Codecrafters.Shell;
+
+internal class HistoryCommand(IUserInterface ui, IHistoryService history) : BaseCommand
 {
     protected override string[] CommandStrings => ["history"];
 
     internal override void InternalCommand()
-        => ui.WriteMessage("1 history", stdout);
+        => ui.WriteMessage(history.ShowCommands(), stdout);
 }
