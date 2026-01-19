@@ -11,10 +11,13 @@ internal class ShellService(IUserInterface ui,
         while (!terminate)
         {
             string input = ui.ReadValue("$ ");
-            history.AddCommand(input);
-            var cmd = factory.GetCommand(input) ?? throw new ExternalCommandException();
-            terminate = cmd.RunCommand();
-            cmd.Dispose();
+            if (!string.IsNullOrWhiteSpace(input))
+            {
+                history.AddCommand(input);
+                var cmd = factory.GetCommand(input) ?? throw new ExternalCommandException();
+                terminate = cmd.RunCommand();
+                cmd.Dispose();
+            }
         }
     }
 }
