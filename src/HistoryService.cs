@@ -17,6 +17,7 @@ internal class HistoryService : IHistoryService
             sb.Append($"{i + 1}  ".PadLeft(7));
             sb.AppendLine(commands[i]);
         }
-        return sb.Remove(sb.Length - 1, 1).ToString();
+        sb.Length--;
+        return sb.ToString();
     }
 }

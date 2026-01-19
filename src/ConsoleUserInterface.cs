@@ -1,13 +1,13 @@
 ﻿namespace Codecrafters.Shell;
 
-internal class ConsoleUserInterface : IUserInterface
+internal class ConsoleUserInterface(IReadLineService input) : IUserInterface
 {
     public string ReadValue(string message = "")
     {
+        List<string> commands = ["echo ", "exit"];
         if (!string.IsNullOrWhiteSpace(message))
             Console.Write(message);
-
-        return Console.ReadLine() ?? "";
+        return input.Read(commands);
     }
 
     public void WriteMessage(string message, StreamWriter? writer)
