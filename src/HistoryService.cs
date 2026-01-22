@@ -4,8 +4,36 @@ namespace Codecrafters.Shell.Singleton;
 
 internal class HistoryService : IHistoryService
 {
+    private int appendedCount;
     private readonly List<string> commands = [];
+
+    public HistoryService()
+    {
+        var filePath = Environment.GetEnvironmentVariable("HISTFILE");
+        if (filePath != null)
+        {
+            try
+            {
+                string? cmd;
+                using var sr = new StreamReader(filePath);
+                while (!string.IsNullOrEmpty(cmd = sr.ReadLine()))
+                    AddCommand(cmd);
+                appendedCount = commands.Count;
+            }
+            catch (DirectoryNotFoundException) { }
+            catch (FileNotFoundException) { }
+        }
+    }
+
     public IEnumerable<string> Commands => commands;
+    public IEnumerable<string> InMemoryCommands
+    {
+        get
+        {
+            (int count, appendedCount) = (appendedCount, commands.Count);
+            return commands.Skip(count);
+        }
+    }
 
     public void AddCommand(string input) => commands.Add(input);
     public string ShowCommands(int? count)

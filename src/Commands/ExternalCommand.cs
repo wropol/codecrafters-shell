@@ -1,10 +1,9 @@
-﻿using System.Diagnostics;
-using System.Runtime.InteropServices;
-using System.Security.AccessControl;
+﻿using Codecrafters.Shell.Singleton;
+using System.Diagnostics;
 
 namespace Codecrafters.Shell;
 
-internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalCommand
+internal class ExternalCommand(IUserInterface ui, IPathService files) : BaseCommand, IExternalCommand
 {
     public override bool IsCommandFor(string input) => true;
     protected override string[] CommandStrings => [];
@@ -14,7 +13,7 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
         if (string.IsNullOrEmpty(command))
             return;
 
-        var path = GetFullPath();
+        var path = files.Find(command);
         if (path is null)
             ui.WriteError($"{command}: command not found", stderr);
         else Run();
@@ -62,49 +61,5 @@ internal class ExternalCommand(IUserInterface ui) : BaseCommand, IExternalComman
         {
             ui.WriteServiceMessage($"Error executing PowerShell script: {ex.Message}");
         }
-    }
-
-    public string? GetFullPath()
-    {
-        var env = Environment.GetEnvironmentVariable("PATH");
-
-        if (env != null)
-        {
-            var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-
-            try
-            {
-                foreach (var dir in env.Split(Path.PathSeparator))
-                {
-                    if (!Directory.Exists(dir))
-                        continue;
-
-                    foreach (var file in Directory.EnumerateFiles(dir, command))
-                    {
-                        if (isWindows)
-                        {
-                            var access = new FileInfo(file).GetAccessControl();
-                            var rules = access.GetAccessRules(true, true,
-                                     typeof(System.Security.Principal.SecurityIdentifier));
-
-                            foreach (FileSystemAccessRule rule in rules)
-                            {
-                                if (0 != (rule.FileSystemRights & FileSystemRights.ExecuteFile))
-                                    return file;
-                            }
-                        }
-                        else if (0 != (
-                            File.GetUnixFileMode(file) & (
-                            UnixFileMode.UserExecute |
-                            UnixFileMode.GroupExecute |
-                            UnixFileMode.OtherExecute)))
-                            return file;
-                    }
-                }
-            }
-            catch { }
-        }
-
-        return null;
     }
 }

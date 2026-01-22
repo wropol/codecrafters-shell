@@ -1,6 +1,8 @@
-﻿namespace Codecrafters.Shell;
+﻿using Codecrafters.Shell.Singleton;
 
-internal class TypeCommand(IUserInterface ui, ICommandFactory factory) : BaseCommand
+namespace Codecrafters.Shell;
+
+internal class TypeCommand(IUserInterface ui, ICommandFactory factory, IPathService files) : BaseCommand
 {
     protected override string[] CommandStrings => ["type"];
 
@@ -17,7 +19,7 @@ internal class TypeCommand(IUserInterface ui, ICommandFactory factory) : BaseCom
 
         if (cmd is IExternalCommand ecmd)
         {
-            var path = ecmd.GetFullPath();
+            var path = files.Find(answer);
             if (path is null)
                 answer += ": not found";
             else answer += $" is {path}";

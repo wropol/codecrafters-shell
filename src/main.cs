@@ -44,5 +44,6 @@ class Program
             services.AddTransient(reg.service, reg.implementation);
 
         services.AddSingleton<IHistoryService, HistoryService>();
+        services.AddSingleton<IPathService, PathService>();
     }
 }

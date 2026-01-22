@@ -19,7 +19,7 @@ internal class CommandFactory(IServiceProvider services) : ICommandFactory
 
         for (int i = 1; i < args.Length; i++)
         {
-            if (i < args.Length - 1 && new string[] { "1>>", ">>", "1>", ">" }.Contains(args[i]))
+            if (i < args.Length - 1 && new[] { "1>>", ">>", "1>", ">" }.Contains(args[i]))
             {
                 appendOut = args[i].EndsWith(">>");
                 outFile = args[++i];

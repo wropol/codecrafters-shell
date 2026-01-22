@@ -23,18 +23,26 @@ internal class HistoryCommand(IUserInterface ui, IHistoryService history) : Base
                         while (!string.IsNullOrEmpty(cmd = sr.ReadLine()))
                             history.AddCommand(cmd);
                     }
+                    catch (DirectoryNotFoundException)
+                    {
+                        ui.WriteError($"{command}: directory not found", stderr);
+                    }
                     catch (FileNotFoundException)
                     {
                         ui.WriteError($"{command}: {parameters[1]}: file not found", stderr);
                     }
                 }
-                else if ("-w" == parameters[0] || "-a" == parameters[0])
+                else if ("-w" == parameters[0])
                 {
-                    using var sw = new StreamWriter(parameters[1], "-a" == parameters[0]);
+                    using var sw = new StreamWriter(parameters[1]);
                     foreach (var cmd in history.Commands)
-                    {
                         sw.WriteLine(cmd);
-                    }
+                }
+                else if ("-a" == parameters[0])
+                {
+                    using var sw = new StreamWriter(parameters[1], true);
+                    foreach (var cmd in history.InMemoryCommands)
+                        sw.WriteLine(cmd);
                 }
                 else ui.WriteError($"{command}: {parameters[0]}: bad argument", stderr);
             }

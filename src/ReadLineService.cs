@@ -3,9 +3,8 @@ using System.Text;
 
 namespace Codecrafters.Shell;
 
-internal class ReadLineService(IHistoryService history) : IReadLineService
+internal class ReadLineService(IHistoryService history, IPathService files) : IReadLineService
 {
-
     public string Read(List<string> autoCompleteCommands)
     {
         int top = Console.CursorTop;
@@ -17,9 +16,14 @@ internal class ReadLineService(IHistoryService history) : IReadLineService
         var sb = new StringBuilder();
         string backup = string.Empty;
 
+        bool secondTab = false;
+
         while (true)
         {
             var k = Console.ReadKey(true);
+            if (k.Key != ConsoleKey.Tab)
+                secondTab = false;
+
             if (k.Key == ConsoleKey.Enter)
             {
                 Console.WriteLine();
@@ -43,21 +47,53 @@ internal class ReadLineService(IHistoryService history) : IReadLineService
                     if (sb[i] == ' ')
                     {
                         index = i + 1;
-                        candidate = sb.ToString().Substring(index);
+                        candidate = sb.ToString()[index..];
                         break;
                     }
                 }
                 if (candidate != "")
                 {
-                    string? command = autoCompleteCommands.FirstOrDefault(cmd => cmd.StartsWith(candidate));
+                    string? command = autoCompleteCommands
+                        .FirstOrDefault(cmd => cmd.StartsWith(candidate));
+
+                    bool ring = false;
+
+                    if (command is null)
+                    {
+                        var commands = files.Filter(candidate).ToArray();
+                        if (commands.Length == 1)
+                            command = commands[0] + ' ';
+                        else if (commands.Length > 1)
+                        {
+                            var prefix = GetLongestCommonPrefix(candidate, commands);
+                            if (!prefix.Equals(candidate))
+                            {
+                                command = prefix;
+                                ring = true;
+                            }
+                            else if (secondTab)
+                            {
+                                Console.WriteLine();
+                                Console.WriteLine(string.Join("  ", commands.Order()));
+                                Console.Write("$ ");
+                                command = candidate;
+                                top = Console.CursorTop;
+                            }
+                            else secondTab = true;
+                        }
+                    }
+
                     if (command != null)
                     {
                         sb.Length = index;
                         sb.Append(command);
+                        top = Math.Min(Console.WindowTop + Console.WindowHeight - 1, top);
                         Console.SetCursorPosition(left, top);
                         Console.Write(sb.ToString());
+                        if (!ring) continue;
                     }
                 }
+                Console.Write((char)7);
             }
             else if (k.Key == ConsoleKey.UpArrow)
             {
@@ -102,5 +138,20 @@ internal class ReadLineService(IHistoryService history) : IReadLineService
                 Console.Write(k.KeyChar);
             }
         }
+    }
+
+    private string GetLongestCommonPrefix(string input, string[] files)
+    {
+        string prefix = input;
+        for (int i = input.Length; i < files[0].Length; i++)
+        {
+            foreach (string file in files.Skip(1))
+            {
+                if (files.Select(f => f[i]).Any(c => c != files[0][i]))
+                    return prefix;
+            }
+            prefix += files[0][i];
+        }
+        return prefix;
     }
 }
